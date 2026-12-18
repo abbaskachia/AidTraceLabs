@@ -8,6 +8,7 @@ import {
   waitForFreighter,
 } from './freighter';
 import { readNetworkPreference, writeNetworkPreference } from './network-preference';
+import { escapeCsvValue } from './csv';
 import {
   Activity,
   ArrowDownToLine,
@@ -911,11 +912,10 @@ export default function App() {
         'organization',
         'status',
       ];
-      const escape = (value: unknown) => '"' + String(value ?? '').replace(/"/g, '""') + '"';
       const csv = [
-        columns.join(','),
+        columns.map(escapeCsvValue).join(','),
         ...rows.map((record) =>
-          columns.map((column) => escape(record[column as keyof AidRecord])).join(','),
+          columns.map((column) => escapeCsvValue(record[column as keyof AidRecord])).join(','),
         ),
       ].join('\r\n');
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
